@@ -5,6 +5,7 @@
 #include "esp_event.h"
 #include "mqtt_client.h"
 #include "esp_crt_bundle.h"
+#include "ota_updater.h"
 
 static const char *TAG = "MQTT_CLIENT";
 
@@ -21,8 +22,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "Успешно подключились к EMQX!");
         s_is_connected = true;
+        ota_confirm_current_firmware();
 
-        // 1. Динамическая личная подписка стола (например: billiards/klubnyy15_table4/cmd)
+        // 1. Динамическая личная подписка стола
         char personal_cmd_topic[64];
         snprintf(personal_cmd_topic, sizeof(personal_cmd_topic), "billiards/%s_table%d/cmd", CLUB_PREFIX, TABLE_NUMBER);
         esp_mqtt_client_subscribe(s_client, personal_cmd_topic, 1);
@@ -73,6 +75,7 @@ esp_err_t mqtt_app_start(void)
                 .password = MQTT_PASS,
             },
         },
+        .session.keepalive = 60, // ⏱️ Проверка связи каждые 60 секунд
         .task.stack_size = 6144,
         .task.priority = 5,
     };
@@ -98,7 +101,6 @@ esp_err_t mqtt_app_publish_status(const char *payload) {
         return ESP_ERR_INVALID_STATE;
     }
 
-    // Динамически формируем правильный топик для текущего стола (например, billiards/klubnyy15_table1/status)
     char status_topic[64];
     snprintf(status_topic, sizeof(status_topic), "billiards/%s_table%d/status", CLUB_PREFIX, TABLE_NUMBER);
 
