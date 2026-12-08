@@ -93,8 +93,8 @@ Ensure you have the [ESP-IDF v6.1 SDK](https://docs.espressif.com/projects/esp-i
 1. **Clone the repository:**
 
 ```bash
-git clone https://github.com/your-username/billiards-controller.git
-cd billiards-controller
+git clone https://github.com/ExtroEd/billiards-esp32.git
+cd billiards-esp32
 ```
 
 2. **Configure the project target:**
